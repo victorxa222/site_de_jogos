@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeoCart — Loja de Videogames, Consoles e Jogos</title>
+<meta name="description" content="NeoCart: consoles, jogos e periféricos organizados por raridade. Ache seu próximo lendário.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#121019;
+    --panel:#1B1826;
+    --panel-2:#221E33;
+    --line:#322C46;
+    --text:#F1EEF9;
+    --muted:#9A93B5;
+
+    --common:#9AA3B8;
+    --rare:#4E8CFF;
+    --epic:#B26BFF;
+    --legendary:#FFB020;
+
+    --font-display:'Barlow Condensed', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg); color:var(--text); font-family:var(--font-body); line-height:1.55; overflow-x:hidden; }
+  a{ color:inherit; text-decoration:none; }
+  ul{ list-style:none; }
+  img{ max-width:100%; display:block; }
+  button{ font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+  section{ padding:5.5rem 6vw; }
+  @media (max-width:720px){ section{ padding:3.4rem 5vw; } }
+
+  h1,h2,h3{ font-family:var(--font-display); font-weight:800; letter-spacing:.01em; text-transform:uppercase; }
+
+  .eyebrow{
+    font-family:var(--font-mono); font-size:.72rem; letter-spacing:.14em;
+    color:var(--muted); text-transform:uppercase; display:inline-block; margin-bottom:.9rem;
+  }
+  .eyebrow::before{ content:"// "; color:var(--rare); }
+
+  /* ============================================================
+     HEADER
+  ============================================================ */
+  header{
+    position:sticky; top:0; z-index:500;
+    display:flex; align-items:center; justify-content:space-between; gap:1.5rem;
+    padding:1.1rem 6vw;
+    background:rgba(18,16,25,.8);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{
+    font-family:var(--font-display); font-weight:800; font-size:1.4rem;
+    letter-spacing:.02em; display:flex; align-items:center; gap:.4rem; white-space:nowrap;
+  }
+  .logo .bracket{ color:var(--rare); }
+
+  nav.main-nav{ display:flex; gap:2.2rem; font-family:var(--font-display); font-weight:700; font-size:1rem; letter-spacing:.03em; text-transform:uppercase; }
+  nav.main-nav a{ position:relative; color:var(--muted); transition:color .2s; }
+  nav.main-nav a::after{
+    content:""; position:absolute; left:0; bottom:-8px; height:2px; width:0;
+    background:var(--rare); transition:width .25s;
+  }
+  nav.main-nav a:hover{ color:var(--text); }
+  nav.main-nav a:hover::after{ width:100%; }
+
+  .header-right{ display:flex; align-items:center; gap:1rem; }
+
+  .search-pill{
+    display:flex; align-items:center; gap:.5rem;
+    background:var(--panel); border:1px solid var(--line); border-radius:8px;
+    padding:.55rem 1rem; min-width:210px;
+  }
+  .search-pill input{ background:none; border:none; outline:none; color:var(--text); font-family:var(--font-body); font-size:.85rem; width:100%; }
+  .search-pill input::placeholder{ color:var(--muted); }
+  .search-pill svg{ flex-shrink:0; opacity:.7; }
+
+  .cart-btn{
+    position:relative; display:flex; align-items:center; justify-content:center;
+    width:42px; height:42px; border:1px solid var(--line); border-radius:8px; background:var(--panel);
+    transition:border-color .2s, transform .2s;
+  }
+  .cart-btn:hover{ border-color:var(--rare); transform:translateY(-2px); }
+  .cart-count{
+    position:absolute; top:-8px; right:-8px; background:var(--epic); color:#fff;
+    font-family:var(--font-mono); font-weight:600; font-size:.65rem;
+    min-width:19px; height:19px; border-radius:999px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 10px rgba(178,107,255,.6);
+  }
+  .cart-count.pulse{ animation:pulse-badge .4s ease; }
+  @keyframes pulse-badge{ 0%{transform:scale(1)} 40%{transform:scale(1.5)} 100%{transform:scale(1)} }
+
+  .hamburger{ display:none; flex-direction:column; gap:5px; width:32px; height:32px; align-items:center; justify-content:center; }
+  .hamburger span{ width:22px; height:2px; background:var(--text); transition:.3s; }
+  .hamburger.open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2){ opacity:0; }
+  .hamburger.open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+
+  @media (max-width:900px){
+    nav.main-nav{
+      position:absolute; top:100%; left:0; right:0; flex-direction:column; gap:0;
+      background:var(--panel); border-bottom:1px solid var(--line);
+      max-height:0; overflow:hidden; transition:max-height .3s ease;
+    }
+    nav.main-nav.open{ max-height:300px; }
+    nav.main-nav a{ padding:1rem 6vw; border-bottom:1px solid var(--line); }
+    .search-pill{ display:none; }
+    .hamburger{ display:flex; }
+  }
+
+  /* ============================================================
+     HERO — "abertura de pacote"
+  ============================================================ */
+  .hero{
+    display:grid; grid-template-columns:1.15fr .85fr; align-items:center; gap:3rem;
+    padding-top:5rem; padding-bottom:5rem; position:relative;
+  }
+  @media (max-width:900px){ .hero{ grid-template-columns:1fr; } }
+
+  .hero-copy h1{ font-size:clamp(2.6rem,5.4vw,4.4rem); line-height:.98; margin-bottom:1.3rem; }
+  .hero-copy h1 .hl{ color:var(--legendary); }
+  .hero-copy p{ color:var(--muted); max-width:42ch; margin-bottom:2.2rem; font-size:1.08rem; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5rem; padding:.85rem 1.7rem; border-radius:6px;
+    font-family:var(--font-display); font-weight:700; font-size:1rem; letter-spacing:.03em; text-transform:uppercase;
+    transition:transform .2s, box-shadow .2s;
+  }
+  .btn-primary{ background:var(--rare); color:#fff; box-shadow:0 0 0 1px rgba(78,140,255,.4); }
+  .btn-primary:hover{ transform:translateY(-3px); box-shadow:0 8px 24px rgba(78,140,255,.4); }
+  .btn-ghost{ border:1px solid var(--line); color:var(--text); }
+  .btn-ghost:hover{ border-color:var(--legendary); color:var(--legendary); }
+  .hero-actions{ display:flex; gap:1rem; flex-wrap:wrap; }
+
+  /* fan de cartas no hero */
+  .hero-art{ position:relative; height:380px; display:flex; align-items:center; justify-content:center; }
+  .mini-card{
+    position:absolute; width:190px; height:260px; border-radius:14px;
+    border:1px solid var(--line); background:var(--panel-2);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 20px 50px rgba(0,0,0,.45);
+  }
+  .mini-card.c1{ transform:rotate(-14deg) translateX(-70px); opacity:.55; filter:saturate(.6); }
+  .mini-card.c2{ transform:rotate(-4deg) translateX(-20px); opacity:.8; }
+  .mini-card.c3{
+    transform:rotate(8deg) translateX(50px);
+    border-color:var(--legendary);
+    background:linear-gradient(135deg, #241d10, #2a2140 60%, #1c1830);
+    box-shadow:0 25px 60px rgba(0,0,0,.55), 0 0 40px rgba(255,176,32,.25);
+    animation:hero-shine 5s linear infinite;
+    background-size:220% 220%;
+  }
+  @keyframes hero-shine{
+    0%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+    100%{ background-position:0% 50%; }
+  }
+  .mini-card svg{ width:56%; }
+  .mini-tag{
+    position:absolute; bottom:14px; left:50%; transform:translateX(-50%);
+    font-family:var(--font-mono); font-size:.62rem; letter-spacing:.1em;
+    color:var(--legendary); text-transform:uppercase;
+  }
+
+  /* ============================================================
+     LEGENDA DE RARIDADE
+  ============================================================ */
+  .rarity-key{ display:flex; gap:1.6rem; flex-wrap:wrap; margin-top:1rem; }
+  .rarity-key span{ display:flex; align-items:center; gap:.5rem; font-family:var(--font-mono); font-size:.78rem; color:var(--muted); }
+  .rarity-dot{ width:9px; height:9px; border-radius:50%; display:inline-block; }
+
+  /* ============================================================
+     CATEGORIAS
+  ============================================================ */
+  .cat-group{ margin-bottom:2.6rem; }
+  .cat-group h3{ font-size:1.05rem; color:var(--muted); margin-bottom:1rem; letter-spacing:.02em; }
+
+  .platform-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:1rem; }
+  .platform-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:1.5rem 1.2rem; display:flex; flex-direction:column; gap:.5rem;
+    transition:transform .2s, border-color .2s;
+  }
+  .platform-card:hover{ transform:translateY(-4px); border-color:var(--rare); }
+  .platform-card .pf-name{ font-family:var(--font-display); font-weight:700; font-size:1.15rem; text-transform:uppercase; }
+  .platform-card .pf-sub{ font-size:.8rem; color:var(--muted); font-family:var(--font-mono); }
+
+  .genre-chips{ display:flex; flex-wrap:wrap; gap:.7rem; }
+  .chip{
+    padding:.55rem 1.15rem; border-radius:6px; border:1px solid var(--line); background:var(--panel);
+    font-size:.85rem; font-weight:600; font-family:var(--font-mono); transition:.2s;
+  }
+  .chip:hover, .chip.active{ border-color:var(--rare); color:var(--rare); }
+  .chip.active{ background:rgba(78,140,255,.1); }
+
+  /* ============================================================
+     GRID DE PRODUTOS — cartas colecionáveis
+  ============================================================ */
+  .section-head{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:2.2rem; flex-wrap:wrap; gap:1rem; }
+  .section-head h2{ font-size:clamp(1.8rem,3.4vw,2.6rem); }
+
+  .product-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(255px,1fr)); gap:1.6rem; }
+
+  .card{
+    --mx:50%; --my:50%;
+    position:relative;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    overflow:hidden; display:flex; flex-direction:column;
+    transition:transform .2s ease, border-color .2s;
+    transform-style:preserve-3d;
+  }
+  .card::before{
+    content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+    opacity:0; transition:opacity .25s;
+    background:radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.16), transparent 45%);
+    mix-blend-mode:overlay;
+  }
+  .card:hover::before{ opacity:1; }
+  .card:hover{ transform:translateY(-6px); }
+
+  .card[data-raridade="comum"]{ border-top:3px solid var(--common); }
+  .card[data-raridade="raro"]{ border-top:3px solid var(--rare); }
+  .card[data-raridade="epico"]{ border-top:3px solid var(--epic); }
+  .card[data-raridade="lendario"]{ border-top:3px solid var(--legendary); box-shadow:0 0 0 1px rgba(255,176,32,.25); }
+  .card[data-raridade="lendario"]:hover{ box-shadow:0 14px 34px rgba(0,0,0,.4), 0 0 24px rgba(255,176,32,.3); }
+
+  .card-media{ aspect-ratio:1/1; background:var(--panel-2); display:flex; align-items:center; justify-content:center; position:relative; }
+  .card-media svg{ width:44%; height:44%; }
+
+  .rarity-tag{
+    position:absolute; top:.7rem; left:.7rem;
+    font-family:var(--font-mono); font-size:.6rem; letter-spacing:.06em; text-transform:uppercase;
+    padding:.3rem .55rem; border-radius:4px; background:var(--panel); border:1px solid var(--line);
+  }
+  .ribbon-tag{
+    position:absolute; top:.7rem; right:.7rem;
+    font-family:var(--font-mono); font-size:.58rem; letter-spacing:.05em; text-transform:uppercase;
+    padding:.3rem .5rem; border-radius:4px; background:var(--epic); color:#fff;
+  }
+
+  .card-body{ padding:1.15rem 1.15rem 1.35rem; display:flex; flex-direction:column; gap:.5rem; flex:1; }
+  .card-cat{ font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-family:var(--font-mono); }
+  .card-name{ font-family:var(--font-display); font-weight:700; font-size:1.2rem; text-transform:none; letter-spacing:0; }
+  .card-desc{ font-size:.83rem; color:var(--muted); flex:1; }
+
+  .stars{ display:flex; gap:.15rem; color:var(--legendary); font-size:.85rem; }
+  .stars .muted{ color:var(--line); }
+
+  .price-row{ display:flex; align-items:baseline; gap:.55rem; margin-top:.2rem; font-family:var(--font-mono); }
+  .price-old{ font-size:.78rem; color:var(--muted); text-decoration:line-through; }
+  .price-new{ font-weight:600; font-size:1.15rem; color:var(--text); }
+
+  .add-btn{
+    margin-top:.7rem; width:100%; padding:.7rem; border-radius:6px;
+    background:var(--panel-2); border:1px solid var(--line);
+    font-weight:700; font-size:.82rem; font-family:var(--font-display); letter-spacing:.03em; text-transform:uppercase;
+    display:flex; align-items:center; justify-content:center; gap:.5rem; transition:.2s;
+  }
+  .add-btn:hover{ background:var(--rare); border-color:var(--rare); color:#fff; }
+  .add-btn.added{ background:var(--legendary); border-color:var(--legendary); color:#1c1408; }
+
+  /* ============================================================
+     DESTAQUES
+  ============================================================ */
+  .highlights{ background:var(--panel); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .highlight-scroll{ display:flex; gap:1.2rem; overflow-x:auto; padding-bottom:.5rem; scrollbar-width:thin; }
+  .highlight-scroll::-webkit-scrollbar{ height:6px; }
+  .highlight-scroll::-webkit-scrollbar-thumb{ background:var(--line); border-radius:3px; }
+  .highlight-card{
+    min-width:230px; background:var(--panel-2); border:1px solid var(--line); border-radius:12px;
+    padding:1rem; display:flex; flex-direction:column; gap:.5rem; position:relative;
+  }
+
+  /* ============================================================
+     SOBRE
+  ============================================================ */
+  #sobre p{ max-width:62ch; color:var(--muted); }
+
+  /* ============================================================
+     FOOTER
+  ============================================================ */
+  footer{ background:#0D0B14; border-top:1px solid var(--line); padding:4.2rem 6vw 2rem; }
+  .footer-grid{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:2.5rem; padding-bottom:2.5rem; border-bottom:1px solid var(--line); }
+  @media (max-width:800px){ .footer-grid{ grid-template-columns:1fr 1fr; } }
+  .footer-grid h4{ font-size:.85rem; margin-bottom:1rem; color:var(--text); font-family:var(--font-mono); letter-spacing:.05em; text-transform:uppercase; }
+  .footer-grid ul li{ margin-bottom:.6rem; }
+  .footer-grid ul li a{ color:var(--muted); font-size:.88rem; transition:color .2s; }
+  .footer-grid ul li a:hover{ color:var(--rare); }
+  .footer-grid p{ color:var(--muted); font-size:.88rem; max-width:32ch; }
+
+  .socials{ display:flex; gap:.8rem; margin-top:1rem; }
+  .socials a{ width:38px; height:38px; border:1px solid var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; transition:.2s; }
+  .socials a:hover{ border-color:var(--rare); color:var(--rare); transform:translateY(-2px); }
+
+  .footer-bottom{ display:flex; justify-content:space-between; align-items:center; padding-top:1.5rem; flex-wrap:wrap; gap:1rem; font-size:.8rem; color:var(--muted); font-family:var(--font-mono); }
+
+  /* toast */
+  .toast{
+    position:fixed; bottom:1.5rem; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--panel-2); border:1px solid var(--rare); color:var(--text);
+    padding:.8rem 1.3rem; border-radius:8px; font-size:.85rem; font-weight:600;
+    display:flex; align-items:center; gap:.6rem; box-shadow:0 0 24px rgba(78,140,255,.25);
+    opacity:0; pointer-events:none; transition:opacity .3s, transform .3s; z-index:900;
+    font-family:var(--font-mono);
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  .hidden-item{ display:none !important; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+============================================================ -->
+<header>
+  <div class="logo"><span class="bracket">[</span>NEOCART<span class="bracket">]</span></div>
+
+  <nav class="main-nav" id="mainNav">
+    <a href="#home">Home</a>
+    <a href="#catalogo">Catálogo</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#contato">Contato</a>
+  </nav>
+
+  <div class="header-right">
+    <div class="search-pill">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Buscar jogos, consoles...">
+    </div>
+
+    <button class="cart-btn" id="cartBtn" aria-label="Carrinho">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- ============================================================
+     HERO
+============================================================ -->
+<section class="hero" id="home">
+  <div class="hero-copy">
+    <span class="eyebrow">DROP DA TEMPORADA</span>
+    <h1>Todo pedido<br>é um <span class="hl">loot drop.</span></h1>
+    <p>Consoles, jogos e periféricos organizados por raridade — do comum ao lendário. Frete rápido, garantia NeoCart e preço justo em cada tier.</p>
+    <div class="hero-actions">
+      <a href="#catalogo" class="btn btn-primary">Abrir catálogo</a>
+      <a href="#categorias" class="btn btn-ghost">Ver categorias</a>
+    </div>
+    <div class="rarity-key">
+      <span><span class="rarity-dot" style="background:var(--common)"></span>Comum</span>
+      <span><span class="rarity-dot" style="background:var(--rare)"></span>Raro</span>
+      <span><span class="rarity-dot" style="background:var(--epic)"></span>Épico</span>
+      <span><span class="rarity-dot" style="background:var(--legendary)"></span>Lendário</span>
+    </div>
+  </div>
+
+  <div class="hero-art">
+    <div class="mini-card c1"><svg viewBox="0 0 64 64" fill="none" stroke="var(--common)" stroke-width="3"><rect x="14" y="14" width="36" height="36" rx="6"/></svg></div>
+    <div class="mini-card c2"><svg viewBox="0 0 64 64" fill="none" stroke="var(--rare)" stroke-width="3"><path d="M32 10l8 16 18 2-13 13 3 18-16-9-16 9 3-18-13-13 18-2z"/></svg></div>
+    <div class="mini-card c3">
+      <svg viewBox="0 0 64 64" fill="none" stroke="var(--legendary)" stroke-width="3"><path d="M32 8l6 14 15 2-11 11 3 15-13-8-13 8 3-15-11-11 15-2z"/></svg>
+      <span class="mini-tag">Lendário</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CATEGORIAS
+============================================================ -->
+<section id="categorias">
+  <span class="eyebrow">EXPLORE</span>
+  <div class="section-head"><h2>Categorias</h2></div>
+
+  <div class="cat-group">
+    <h3>Consoles</h3>
+    <div class="platform-grid">
+      <a class="platform-card" href="#catalogo" data-cat="playstation">
+        <span class="pf-name">PlayStation</span>
+        <span class="pf-sub">// consoles e exclusivos</span>
+      </a>
+      <a class="platform-card" href="#catalogo" data-cat="xbox">
+        <span class="pf-name">Xbox</span>
+        <span class="pf-sub">// consoles e assinaturas</span>
+      </a>
+      <a class="platform-card" href="#catalogo" data-cat="nintendo">
+        <span class="pf-name">Nintendo</span>
+        <span class="pf-sub">// portáteis e híbridos</span>
+      </a>
+      <a class="platform-card" href="#catalogo" data-cat="pc">
+        <span class="pf-name">PC</span>
+        <span class="pf-sub">// periféricos e digitais</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="cat-group">
+    <h3>Gêneros</h3>
+    <div class="genre-chips" id="genreChips">
+      <button class="chip active" data-genre="todos">todos</button>
+      <button class="chip" data-genre="acao">ação</button>
+      <button class="chip" data-genre="rpg">rpg</button>
+      <button class="chip" data-genre="estrategia">estratégia</button>
+      <button class="chip" data-genre="esportes">esportes</button>
+      <button class="chip" data-genre="simulacao">simulação</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CATÁLOGO
+============================================================ -->
+<section id="catalogo">
+  <span class="eyebrow">LOJA</span>
+  <div class="section-head">
+    <h2>Catálogo completo</h2>
+    <span id="resultCount" style="color:var(--muted); font-size:.9rem; font-family:var(--font-mono);"></span>
+  </div>
+
+  <div class="product-grid" id="productGrid"></div>
+</section>
+
+<!-- ============================================================
+     DESTAQUES
+============================================================ -->
+<section class="highlights" id="destaques">
+  <span class="eyebrow">TOP DA SEMANA</span>
+  <div class="section-head"><h2>Mais vendidos e ofertas</h2></div>
+  <div class="highlight-scroll" id="highlightScroll"></div>
+</section>
+
+<!-- ============================================================
+     SOBRE
+============================================================ -->
+<section id="sobre">
+  <span class="eyebrow">QUEM SOMOS</span>
+  <div class="section-head"><h2>Curadoria de quem joga</h2></div>
+  <p>
+    A NeoCart organiza consoles, jogos e periféricos como quem organiza um inventário: por valor real, não por hype.
+    Cada item tem seu tier — do comum ao lendário — pra você achar rápido o que importa, sem precisar farmar o catálogo inteiro.
+    Suporte de verdade, preço justo, entrega rápida.
+  </p>
+</section>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer id="contato">
+  <div class="footer-grid">
+    <div>
+      <div class="logo" style="margin-bottom:1rem;"><span class="bracket">[</span>NEOCART<span class="bracket">]</span></div>
+      <p>Sua loja gamer organizada por raridade. Consoles, jogos e ofertas todos os dias.</p>
+      <div class="socials">
+        <a href="#" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+        <a href="#" aria-label="Twitter/X"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l16 16M20 4L4 20"/></svg></a>
+        <a href="#" aria-label="YouTube"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15" fill="currentColor" stroke="none"/></svg></a>
+        <a href="#" aria-label="Discord"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="11" rx="5"/><circle cx="9" cy="12.5" r="1" fill="currentColor"/><circle cx="15" cy="12.5" r="1" fill="currentColor"/></svg></a>
+      </div>
+    </div>
+
+    <div>
+      <h4>Institucional</h4>
+      <ul>
+        <li><a href="#">Sobre a NeoCart</a></li>
+        <li><a href="#">Políticas de troca</a></li>
+        <li><a href="#">Termos de uso</a></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Ajuda</h4>
+      <ul>
+        <li><a href="#">Rastrear pedido</a></li>
+        <li><a href="#">Garantia</a></li>
+        <li><a href="#">Trocas e devoluções</a></li>
+        <li><a href="#">Fale conosco</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Contato</h4>
+      <ul>
+        <li><a href="mailto:contato@neocart.com.br">contato@neocart.com.br</a></li>
+        <li><a href="tel:+551140028922">(11) 4002-8922</a></li>
+        <li><a href="#">Seg a Sáb, 9h–20h</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© 2026 NeoCart. Todos os direitos reservados.</span>
+    <span>tier.up() // sempre subindo de nível</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DADOS DOS PRODUTOS
+============================================================ */
+const ICONS = {
+  acao: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><path d="M14 50L34 12l16 8-20 38z"/><path d="M34 12l10 20"/></svg>`,
+  rpg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 44l24-24M16 48l4-4M44 16l4 4"/><circle cx="46" cy="18" r="6"/></svg>`,
+  estrategia: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><rect x="12" y="12" width="16" height="16"/><rect x="36" y="12" width="16" height="16"/><rect x="12" y="36" width="16" height="16"/><rect x="36" y="36" width="16" height="16"/></svg>`,
+  esportes: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><circle cx="32" cy="32" r="20"/><path d="M12 32h40M32 12v40M17 17l30 30M47 17L17 47"/></svg>`,
+  simulacao: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 34l20-18 20 18"/><path d="M18 30v20h28V30"/></svg>`,
+  console: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3"><rect x="8" y="24" width="48" height="20" rx="10"/><circle cx="20" cy="34" r="3"/><circle cx="44" cy="30" r="2.5"/><circle cx="49" cy="36" r="2.5"/></svg>`
+};
+
+const RARITY_COLOR = { comum:'var(--common)', raro:'var(--rare)', epico:'var(--epic)', lendario:'var(--legendary)' };
+const RARITY_LABEL = { comum:'Comum', raro:'Raro', epico:'Épico', lendario:'Lendário' };
+
+const produtos = [
+  { id:1, nome:"Nebula Drift: Overdrive", desc:"Corrida arcade futurista com 40 pistas e trilha synthwave.", plataforma:"pc", genero:"esportes", raridade:"raro", precoOld:189.90, precoNew:129.90, nota:4, ribbon:"OFERTA" },
+  { id:2, nome:"Shadow Blade Chronicles", desc:"Ação hack-and-slash com combos brutais e mundo sombrio.", plataforma:"playstation", genero:"acao", raridade:"epico", precoOld:249.90, precoNew:199.90, nota:5, ribbon:"MAIS VENDIDO" },
+  { id:3, nome:"Mystic Realms Online", desc:"RPG de mundo aberto com sistema de classes profundo.", plataforma:"pc", genero:"rpg", raridade:"lendario", precoOld:159.90, precoNew:99.90, nota:4, ribbon:"OFERTA" },
+  { id:4, nome:"Iron Vanguard: Siege", desc:"Estratégia de guerra em tempo real com campanhas épicas.", plataforma:"xbox", genero:"estrategia", raridade:"raro", precoOld:179.90, precoNew:139.90, nota:4 },
+  { id:5, nome:"Arena Champions VR", desc:"Esportes eletrônicos em realidade aumentada multiplayer.", plataforma:"playstation", genero:"esportes", raridade:"epico", precoOld:229.90, precoNew:189.90, nota:5, ribbon:"NOVO" },
+  { id:6, nome:"Farmstead Saga", desc:"Simulação relaxante de fazenda com decoração e comércio.", plataforma:"nintendo", genero:"simulacao", raridade:"comum", precoOld:129.90, precoNew:99.90, nota:4 },
+  { id:7, nome:"Galactic Fleet Command", desc:"Estratégia espacial 4X com diplomacia e guerra de frotas.", plataforma:"pc", genero:"estrategia", raridade:"epico", precoOld:199.90, precoNew:159.90, nota:4 },
+  { id:8, nome:"Tactical Frontline", desc:"Tiro tático em equipe com destruição de cenário.", plataforma:"xbox", genero:"acao", raridade:"raro", precoOld:219.90, precoNew:179.90, nota:4, ribbon:"OFERTA" },
+  { id:9, nome:"Velocity Circuit GT", desc:"Simulador de corrida com física realista e clima dinâmico.", plataforma:"playstation", genero:"esportes", raridade:"raro", precoOld:249.90, precoNew:209.90, nota:5 },
+  { id:10, nome:"Pixel Kingdoms", desc:"RPG tático em pixel art com narrativa ramificada.", plataforma:"nintendo", genero:"rpg", raridade:"lendario", precoOld:139.90, precoNew:109.90, nota:5, ribbon:"NOVO" },
+  { id:11, nome:"Harvest & Home", desc:"Simulação de vida cotidiana com construção livre.", plataforma:"nintendo", genero:"simulacao", raridade:"comum", precoOld:149.90, precoNew:119.90, nota:4 },
+  { id:12, nome:"Console X Pro 1TB", desc:"Console de nova geração, 1TB SSD, 4K/120fps.", plataforma:"xbox", genero:"console", raridade:"lendario", precoOld:3899.00, precoNew:3499.00, nota:5, ribbon:"MAIS VENDIDO" },
+  { id:13, nome:"Console Neo Handheld", desc:"Portátil híbrido com tela OLED de 7 polegadas.", plataforma:"nintendo", genero:"console", raridade:"epico", precoOld:2199.00, precoNew:1899.00, nota:5, ribbon:"OFERTA" },
+  { id:14, nome:"Console Vision X 825GB", desc:"Console compacto com controle háptico avançado.", plataforma:"playstation", genero:"console", raridade:"epico", precoOld:3699.00, precoNew:3299.00, nota:4 }
+];
+
+function estrelas(nota){
+  let out = "";
+  for(let i=1;i<=5;i++){ out += i<=nota ? "★" : `<span class="muted">★</span>`; }
+  return out;
+}
+
+function cardHTML(p){
+  const cor = RARITY_COLOR[p.raridade];
+  const ribbon = p.ribbon ? `<span class="ribbon-tag">${p.ribbon}</span>` : "";
+  return `
+  <article class="card" data-raridade="${p.raridade}" data-genero="${p.genero}" data-plataforma="${p.plataforma}" data-nome="${p.nome.toLowerCase()}">
+    <div class="card-media" style="color:${cor}">
+      <span class="rarity-tag" style="color:${cor}">${RARITY_LABEL[p.raridade]}</span>
+      ${ribbon}
+      ${ICONS[p.genero] || ICONS.console}
+    </div>
+    <div class="card-body">
+      <span class="card-cat">${p.plataforma}</span>
+      <h3 class="card-name">${p.nome}</h3>
+      <p class="card-desc">${p.desc}</p>
+      <div class="stars">${estrelas(p.nota)}</div>
+      <div class="price-row">
+        <span class="price-old">R$ ${p.precoOld.toFixed(2).replace('.', ',')}</span>
+        <span class="price-new">R$ ${p.precoNew.toFixed(2).replace('.', ',')}</span>
+      </div>
+      <button class="add-btn" data-id="${p.id}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        Adicionar ao carrinho
+      </button>
+    </div>
+  </article>`;
+}
+
+const grid = document.getElementById('productGrid');
+grid.innerHTML = produtos.map(cardHTML).join("");
+
+/* efeito de brilho seguindo o mouse (cartas colecionáveis) */
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    card.style.setProperty('--mx', `${x}%`);
+    card.style.setProperty('--my', `${y}%`);
+  });
+});
+
+/* destaques */
+const destaques = produtos.filter(p => p.ribbon);
+const scroll = document.getElementById('highlightScroll');
+scroll.innerHTML = destaques.map(p => `
+  <div class="highlight-card" style="border-top:3px solid ${RARITY_COLOR[p.raridade]}">
+    <span class="rarity-tag" style="position:static; align-self:flex-start; color:${RARITY_COLOR[p.raridade]}">${p.ribbon}</span>
+    <div class="card-media" style="color:${RARITY_COLOR[p.raridade]}; aspect-ratio:1/1; background:var(--panel);">
+      ${ICONS[p.genero] || ICONS.console}
+    </div>
+    <strong style="font-family:var(--font-display); text-transform:none; font-size:1.05rem;">${p.nome}</strong>
+    <div class="price-row">
+      <span class="price-old">R$ ${p.precoOld.toFixed(2).replace('.', ',')}</span>
+      <span class="price-new">R$ ${p.precoNew.toFixed(2).replace('.', ',')}</span>
+    </div>
+  </div>
+`).join("");
+
+document.getElementById('resultCount').textContent = `${produtos.length} produtos`;
+
+/* ============================================================
+   MENU HAMBÚRGUER
+============================================================ */
+const hamburger = document.getElementById('hamburger');
+const mainNav = document.getElementById('mainNav');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mainNav.classList.toggle('open');
+});
+mainNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  hamburger.classList.remove('open');
+  mainNav.classList.remove('open');
+}));
+
+/* ============================================================
+   CARRINHO
+============================================================ */
+let cartCount = 0;
+const cartCountEl = document.getElementById('cartCount');
+const toast = document.getElementById('toast');
+let toastTimer;
+
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+document.body.addEventListener('click', (e) => {
+  const btn = e.target.closest('.add-btn');
+  if(!btn) return;
+
+  const id = Number(btn.dataset.id);
+  const produto = produtos.find(p => p.id === id);
+
+  cartCount++;
+  cartCountEl.textContent = cartCount;
+  cartCountEl.classList.remove('pulse');
+  void cartCountEl.offsetWidth;
+  cartCountEl.classList.add('pulse');
+
+  btn.classList.add('added');
+  const textoOriginal = btn.innerHTML;
+  btn.innerHTML = `✓ Adicionado`;
+  setTimeout(() => {
+    btn.classList.remove('added');
+    btn.innerHTML = textoOriginal;
+  }, 1200);
+
+  showToast(`${produto.nome} [${RARITY_LABEL[produto.raridade]}] adicionado`);
+});
+
+/* ============================================================
+   FILTROS
+============================================================ */
+const chips = document.querySelectorAll('.chip');
+const searchInput = document.getElementById('searchInput');
+let generoAtivo = 'todos';
+
+function aplicarFiltros(){
+  const termo = searchInput.value.trim().toLowerCase();
+  const cards = document.querySelectorAll('#productGrid .card');
+  let visiveis = 0;
+
+  cards.forEach(card => {
+    const combinaGenero = generoAtivo === 'todos' || card.dataset.genero === generoAtivo;
+    const combinaBusca = card.dataset.nome.includes(termo) || card.dataset.plataforma.includes(termo);
+    const mostrar = combinaGenero && combinaBusca;
+    card.classList.toggle('hidden-item', !mostrar);
+    if(mostrar) visiveis++;
+  });
+
+  document.getElementById('resultCount').textContent = `${visiveis} produto${visiveis===1?'':'s'}`;
+}
+
+chips.forEach(chip => {
+  chip.addEventListener('click', () => {
+    chips.forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    generoAtivo = chip.dataset.genre;
+    aplicarFiltros();
+    document.getElementById('catalogo').scrollIntoView({behavior:'smooth'});
+  });
+});
+
+searchInput.addEventListener('input', aplicarFiltros);
+
+document.querySelectorAll('.platform-card').forEach(card => {
+  card.addEventListener('click', (e) => {
+    e.preventDefault();
+    searchInput.value = card.dataset.cat;
+    aplicarFiltros();
+    document.getElementById('catalogo').scrollIntoView({behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
